@@ -51,24 +51,78 @@ public class ChessScreen extends Screen {
                         x + cellSize / 2 + 4, y + cellSize / 2 + 4, 0xCC1D6B37);
             }
             char piece = position.at(square);
-            if (piece != '.') {
-                boolean white = ChessEngine.isWhite(piece);
-                String label = switch (Character.toLowerCase(piece)) {
-                    case 'k' -> "K"; case 'q' -> "Q"; case 'r' -> "R";
-                    case 'b' -> "B"; case 'n' -> "N"; default -> "P";
-                };
-                int color = white ? 0xFFF9F5E9 : 0xFF171717;
-                graphics.drawCenteredString(this.font, Component.literal(label), x + cellSize / 2,
-                        y + cellSize / 2 - 4, color);
-                graphics.fill(x + cellSize / 2 - 8, y + cellSize / 2 + 8,
-                        x + cellSize / 2 + 8, y + cellSize / 2 + 10, white ? 0xFF4D4D4D : 0xFFCCCCCC);
-            }
+            if (piece != '.') drawPiece(graphics, piece, x, y, cellSize);
         }
 
         graphics.drawCenteredString(this.font,
                 Component.literal("Clique em uma peça e depois na casa de destino.  U: desfazer  |  R: reiniciar  |  ESC: sair"),
                 this.width / 2, boardY + boardSize + 8, 0xDDDDDD);
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    // Peças estilizadas em pixel-art: marfim clássico para brancas e obsidiana
+    // com detalhes violetas para pretas. Desenhadas em camadas para manter
+    // boa leitura mesmo quando o tabuleiro está reduzido.
+    private void drawPiece(GuiGraphics g, char piece, int x, int y, int size) {
+        boolean white = ChessEngine.isWhite(piece);
+        int base = white ? 0xFFF4EBD5 : 0xFF171321;
+        int shade = white ? 0xFFB7A889 : 0xFF08070D;
+        int accent = white ? 0xFFFFD77A : 0xFF8754C7;
+        int cx = x + size / 2;
+        int unit = Math.max(2, size / 12);
+        int bottom = y + size - unit;
+        int left = cx - unit * 3;
+        int right = cx + unit * 3;
+        String kind = Character.toString(Character.toLowerCase(piece));
+
+        // Base comum, com contorno escuro/claro e friso de destaque.
+        g.fill(left - unit, bottom - unit * 2, right + unit, bottom, shade);
+        g.fill(left, bottom - unit * 2, right, bottom - unit, base);
+        g.fill(left - unit, bottom - unit * 3, right + unit, bottom - unit * 2, accent);
+
+        switch (kind) {
+            case "p" -> {
+                g.fill(cx - unit * 2, bottom - unit * 7, cx + unit * 2, bottom - unit * 3, base);
+                g.fill(cx - unit, bottom - unit * 9, cx + unit, bottom - unit * 7, accent);
+                g.fill(cx - unit * 2, bottom - unit * 10, cx + unit * 2, bottom - unit * 8, shade);
+            }
+            case "r" -> {
+                g.fill(cx - unit * 3, bottom - unit * 9, cx + unit * 3, bottom - unit * 3, base);
+                g.fill(cx - unit * 4, bottom - unit * 11, cx + unit * 4, bottom - unit * 9, accent);
+                g.fill(cx - unit * 4, bottom - unit * 13, cx - unit * 2, bottom - unit * 10, base);
+                g.fill(cx - unit, bottom - unit * 13, cx + unit, bottom - unit * 10, base);
+                g.fill(cx + unit * 2, bottom - unit * 13, cx + unit * 4, bottom - unit * 10, base);
+            }
+            case "n" -> {
+                g.fill(cx - unit * 3, bottom - unit * 8, cx + unit * 3, bottom - unit * 3, base);
+                g.fill(cx - unit * 2, bottom - unit * 12, cx + unit * 3, bottom - unit * 8, base);
+                g.fill(cx, bottom - unit * 14, cx + unit * 4, bottom - unit * 11, accent);
+                g.fill(cx + unit * 2, bottom - unit * 12, cx + unit * 4, bottom - unit * 10, shade);
+                g.fill(cx - unit * 3, bottom - unit * 10, cx - unit, bottom - unit * 7, shade);
+            }
+            case "b" -> {
+                g.fill(cx - unit * 2, bottom - unit * 8, cx + unit * 2, bottom - unit * 3, base);
+                g.fill(cx - unit * 2, bottom - unit * 12, cx + unit * 2, bottom - unit * 8, accent);
+                g.fill(cx - unit, bottom - unit * 14, cx + unit, bottom - unit * 12, base);
+                g.fill(cx - unit * 3, bottom - unit * 11, cx + unit * 3, bottom - unit * 9, shade);
+            }
+            case "q" -> {
+                g.fill(cx - unit * 3, bottom - unit * 9, cx + unit * 3, bottom - unit * 3, base);
+                g.fill(cx - unit * 4, bottom - unit * 11, cx + unit * 4, bottom - unit * 9, accent);
+                g.fill(cx - unit * 4, bottom - unit * 14, cx - unit * 2, bottom - unit * 11, base);
+                g.fill(cx - unit, bottom - unit * 15, cx + unit, bottom - unit * 11, base);
+                g.fill(cx + unit * 2, bottom - unit * 14, cx + unit * 4, bottom - unit * 11, base);
+            }
+            case "k" -> {
+                g.fill(cx - unit * 3, bottom - unit * 9, cx + unit * 3, bottom - unit * 3, base);
+                g.fill(cx - unit * 4, bottom - unit * 11, cx + unit * 4, bottom - unit * 9, accent);
+                g.fill(cx - unit, bottom - unit * 16, cx + unit, bottom - unit * 10, accent);
+                g.fill(cx - unit * 3, bottom - unit * 14, cx + unit * 3, bottom - unit * 12, accent);
+            }
+            default -> { }
+        }
+        // Brilho lateral para dar volume de peça esculpida.
+        g.fill(left, bottom - unit * 6, left + unit, bottom - unit * 3, white ? 0xFFFFFFFF : 0xFFB18AE8);
     }
 
     @Override
