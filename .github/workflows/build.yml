@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'solmorrendo-source.zip'
+      - 'patches/ChessScreen.java'
   workflow_dispatch:
 
 permissions:
@@ -28,11 +29,13 @@ jobs:
         with:
           gradle-version: '8.8'
 
-      - name: Extrair projeto
+      - name: Extrair projeto e aplicar correções
         shell: bash
         run: |
           unzip -q solmorrendo-source.zip
           cp -a solmorrendo/. .
+          mkdir -p src/main/java/br/com/solmorrendo/client
+          cp patches/ChessScreen.java src/main/java/br/com/solmorrendo/client/ChessScreen.java
           rm -rf solmorrendo solmorrendo-source.zip
 
       - name: Compilar JAR Forge
