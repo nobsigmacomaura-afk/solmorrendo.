@@ -6,6 +6,7 @@ on:
     paths:
       - 'solmorrendo-source.zip'
       - 'patches/ChessScreen.java'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
