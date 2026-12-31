@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'project-archive.ready'
+      - 'solmorrendo-source.zip'
   workflow_dispatch:
 
 permissions:
@@ -28,14 +28,12 @@ jobs:
         with:
           gradle-version: '8.8'
 
-      - name: Montar e extrair projeto
+      - name: Extrair projeto
         shell: bash
         run: |
-          cat project-archive.part* > project-archive.b64
-          base64 --decode project-archive.b64 > project.zip
-          unzip -q project.zip
+          unzip -q solmorrendo-source.zip
           cp -a solmorrendo/. .
-          rm -rf solmorrendo project.zip project-archive.b64 project-archive.part* project-archive.ready
+          rm -rf solmorrendo solmorrendo-source.zip
 
       - name: Compilar JAR Forge
         run: gradle --no-daemon build
